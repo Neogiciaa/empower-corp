@@ -2,8 +2,12 @@
 
 import AnimatedSection from "./AnimatedSection";
 import Image from "next/image";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
 export default function RejoindreContent() {
+  const [rennesOpen, setRennesOpen] = useState(false);
+
   return (
     <>
       {/* CTA section */}
@@ -92,24 +96,89 @@ export default function RejoindreContent() {
                 <p style={{ fontSize: "11px", color: "#888", textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "16px" }}>
                   Agences actuelles
                 </p>
-                {["Rennes", "Nantes"].map((city, i) => (
-                  <div
-                    key={city}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "18px 0",
-                      borderTop: i === 0 ? "1px solid #1a1a1a" : "none",
-                      borderBottom: "1px solid #1a1a1a",
-                    }}
-                  >
-                    <span style={{ fontSize: "16px", fontWeight: 500 }}>{city}</span>
-                    <span style={{ fontSize: "11px", color: "#c8a97e", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                      Active
+                {["Rennes", "Nantes"].map((city, i) => {
+                  const isRennes = city === "Rennes";
+                  const rowStyle = {
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    padding: "18px 0",
+                    background: "none",
+                    border: "none",
+                    color: "inherit",
+                    font: "inherit",
+                    textAlign: "left" as const,
+                  };
+                  const status = (
+                    <span style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      {isRennes && (
+                        <span style={{ fontSize: "11px", color: "#c8a97e", letterSpacing: "0.08em", borderBottom: "1px solid rgba(200,169,126,0.3)" }}>
+                          {rennesOpen ? "FERMER" : "RENCONTREZ AUGUSTE"}
+                        </span>
+                      )}
+                      <span style={{ fontSize: "11px", color: "#c8a97e", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                        Active
+                      </span>
                     </span>
-                  </div>
-                ))}
+                  );
+                  return (
+                    <div
+                      key={city}
+                      style={{
+                        borderTop: i === 0 ? "1px solid #1a1a1a" : "none",
+                        borderBottom: "1px solid #1a1a1a",
+                      }}
+                    >
+                      {isRennes ? (
+                        <button
+                          type="button"
+                          onClick={() => setRennesOpen((o) => !o)}
+                          aria-expanded={rennesOpen}
+                          aria-controls="rennes-auguste"
+                          style={{ ...rowStyle, cursor: "pointer" }}
+                        >
+                          <span style={{ fontSize: "16px", fontWeight: 500 }}>{city}</span>
+                          {status}
+                        </button>
+                      ) : (
+                        <div style={rowStyle}>
+                          <span style={{ fontSize: "16px", fontWeight: 500 }}>{city}</span>
+                          {status}
+                        </div>
+                      )}
+                      {isRennes && (
+                        <AnimatePresence initial={false}>
+                          {rennesOpen && (
+                            <motion.figure
+                              id="rennes-auguste"
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.35, ease: "easeOut" }}
+                              style={{ overflow: "hidden", margin: 0 }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", gap: "20px", paddingBottom: "18px" }}>
+                                <div style={{ position: "relative", width: "240px", flexShrink: 0, aspectRatio: "3/4" }}>
+                                  <Image
+                                    src="/images/auguste.jpg"
+                                    alt="Auguste, le doberman de l'agence de Rennes, assis dans nos locaux"
+                                    fill
+                                    sizes="240px"
+                                    style={{ objectFit: "cover", objectPosition: "center bottom" }}
+                                  />
+                                </div>
+                                <figcaption style={{ color: "#999", fontSize: "13px", lineHeight: 1.7, fontStyle: "italic" }}>
+                                  Auguste, fidèle habitué de nos locaux rennais, se fera une joie de vous accueillir.
+                                </figcaption>
+                              </div>
+                            </motion.figure>
+                          )}
+                        </AnimatePresence>
+                      )}
+                    </div>
+                  );
+                })}
 
                 {/* Upcoming */}
                 <p style={{ fontSize: "11px", color: "#888", textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: "16px", marginTop: "40px" }}>
